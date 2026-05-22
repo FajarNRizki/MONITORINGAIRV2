@@ -1,13 +1,57 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
-    "readings": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || !root.child('users').exists())",
+      ".indexOn": ["createdAt", "role"],
+
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || !root.child('users').exists())",
+
+        "uid":         { ".validate": "newData.isString() && newData.val() === $uid" },
+        "email":       { ".validate": "newData.isString()" },
+        "role":        { ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'user')" },
+        "createdAt":   { ".validate": "newData.isNumber()" },
+        "lastLoginAt": { ".validate": "newData.isNumber()" },
+        "$other":      { ".validate": false }
+      }
+    },
+
+    "latest": {
+      ".read": "auth != null",
       "$sensorType": {
+        ".write": "auth != null"
+      }
+    },
+
+    "readings": {
+      ".read": "auth != null",
+      "$sensorType": {
+        ".write": "auth != null",
         ".indexOn": ["timestamp"]
       }
     },
+
+    "sensorConfigs": {
+      ".read": "auth != null",
+      "$sensorType": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+
+    "classifications": {
+      ".read": "auth != null",
+      "$sensorType": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+
     "activityLogs": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null",
       ".indexOn": ["timestamp"]
     }
   }

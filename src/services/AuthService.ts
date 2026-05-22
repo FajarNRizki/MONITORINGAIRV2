@@ -72,22 +72,25 @@ export async function ensureUserProfile(user: User): Promise<void> {
   const snapshot = await get(userRef);
 
   if (!snapshot.exists()) {
-    // Profile doesn't exist - create it
+    // Profile doesn't exist — create it with default 'user' role.
     await saveUserProfile(user, 'user');
     return;
   }
 
-  // Profile exists but might be incomplete - check and repair
+  // Profile exists but might be incomplete — repair only the missing fields,
+  // and always bump lastLoginAt. We send a strict, typed Partial<UserProfile>
+  // so unknown fields cannot leak into the DB and trip validate rules.
   const data = snapshot.val() as Partial<UserProfile>;
-  const updates: Record<string, any> = {
-    lastLoginAt: Date.now()
+  const updates: Partial<UserProfile> = {
+    lastLoginAt: Date.now(),
   };
-  
+
   if (!data.email && user.email) updates.email = user.email;
-  if (!data.createdAt) updates.createdAt = Date.now();
-  if (!data.role) updates.role = 'user'; // Atur minimal role jika kosong
-  
-  await update(ref(rtdb, `users/${user.uid}`), updates);
+  if (typeof data.createdAt !== 'number') updates.createdAt = Date.now();
+  if (data.role !== 'admin' && data.role !== 'user') updates.role = 'user';
+  if (!data.uid) updates.uid = user.uid;
+
+  await update(userRef, updates);
 }
 
 export async function signIn(email: string, password: string): Promise<User> {
@@ -179,7 +182,12 @@ export function isSessionExpired(): boolean {
 
 /**
  * Get all users (admin only).
- * Sanitizes incomplete profiles (missing email, createdAt, etc.).
+ *
+ * Returns sanitized profiles: any missing field is filled with a sensible
+ * default so the UI never has to deal with `undefined`. We do NOT auto-repair
+ * the database here on every read because (a) it would race with admin edits
+ * and (b) the security rules only accept the strict UserProfile shape.
+ * Repair happens on the affected user's next sign-in via `ensureUserProfile`.
  */
 export async function getAllUsers(): Promise<UserProfile[]> {
   const usersRef = ref(rtdb, 'users');
@@ -191,19 +199,13 @@ export async function getAllUsers(): Promise<UserProfile[]> {
   const users: UserProfile[] = [];
 
   for (const [uid, data] of Object.entries(raw)) {
-    const profile: UserProfile = {
+    users.push({
       uid: data.uid ?? uid,
       email: data.email ?? '',
-      role: data.role ?? 'user',
-      createdAt: data.createdAt ?? 0,
-      lastLoginAt: data.lastLoginAt ?? 0,
-    };
-    users.push(profile);
-
-    // Auto-repair: if email is missing, try to fill it from the uid key
-    if (!data.email || !data.createdAt) {
-      set(ref(rtdb, `users/${uid}`), { ...data, ...profile }).catch(() => {});
-    }
+      role: data.role === 'admin' ? 'admin' : 'user',
+      createdAt: typeof data.createdAt === 'number' ? data.createdAt : 0,
+      lastLoginAt: typeof data.lastLoginAt === 'number' ? data.lastLoginAt : 0,
+    });
   }
 
   return users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -218,18 +220,27 @@ export async function updateUserRole(uid: string, role: UserRole): Promise<void>
 
 /**
  * Update a user's profile fields (admin only).
+ * Only allows updating `email` and `role`; other UserProfile fields are
+ * preserved untouched. We use `update` (partial write) instead of `set`
+ * so that `createdAt`, `lastLoginAt`, etc. are not overwritten.
  */
 export async function updateUserProfile(
   uid: string,
-  updates: Partial<Pick<UserProfile, 'email' | 'role'>>
+  updates: Partial<Pick<UserProfile, 'email' | 'role'>>,
 ): Promise<void> {
   const userRef = ref(rtdb, `users/${uid}`);
   const snapshot = await get(userRef);
   if (!snapshot.exists()) {
     throw new Error('User tidak ditemukan');
   }
-  const current = snapshot.val();
-  await set(userRef, { ...current, ...updates });
+
+  // Build a typed partial update — never pass through unknown keys.
+  const safe: Partial<UserProfile> = {};
+  if (typeof updates.email === 'string') safe.email = updates.email;
+  if (updates.role === 'admin' || updates.role === 'user') safe.role = updates.role;
+
+  if (Object.keys(safe).length === 0) return;
+  await update(userRef, safe);
 }
 
 /**

@@ -60,7 +60,7 @@ export function Sidebar() {
             <div className="sidebar-user__info">
               <span className="sidebar-user__email">{user.email}</span>
               <span className={`sidebar-user__badge ${isAdmin ? 'sidebar-user__badge--admin' : ''}`}>
-                {isAdmin ? '⭐ Admin' : 'User'}
+                {isAdmin ? 'Admin' : 'User'}
               </span>
             </div>
           </div>

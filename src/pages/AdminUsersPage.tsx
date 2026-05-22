@@ -164,7 +164,7 @@ export function AdminUsersPage() {
               : error}
           </p>
           <Button variant="primary" size="sm" onClick={() => { setError(null); fetchUsers(); }}>
-            ↻ Coba Lagi
+            Coba Lagi
           </Button>
         </div>
       </div>
@@ -200,7 +200,7 @@ export function AdminUsersPage() {
             style={{ maxWidth: '200px' }}
           />
           <Button variant="secondary" size="sm" onClick={fetchUsers}>
-            ↻ Refresh
+            Refresh
           </Button>
         </div>
       </div>
@@ -273,7 +273,7 @@ export function AdminUsersPage() {
                             : 'bg-surface-700 text-surface-400 border border-surface-600'
                         }`}
                       >
-                        {u.role === 'admin' ? '⭐ Admin' : 'User'}
+                        {u.role === 'admin' ? 'Admin' : 'User'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-surface-400">
@@ -557,7 +557,7 @@ function DeleteUserModal({
                 </div>
               </div>
               <p className="text-xs text-surface-500 mt-2">
-                ⚠️ Ini hanya menghapus profil dari database. Akun Firebase Auth harus dihapus terpisah melalui Firebase Console.
+                Catatan: tindakan ini hanya menghapus profil dari database. Akun Firebase Auth harus dihapus terpisah melalui Firebase Console.
               </p>
             </div>
           </div>
