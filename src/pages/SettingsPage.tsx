@@ -131,8 +131,11 @@ export function SettingsPage() {
 
         {error && <div className="mb-4"><ErrorBanner message={error} onDismiss={() => setError(null)} /></div>}
         {success && (
-          <div className="mb-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-sm text-green-300 animate-fade-in">
-            ✓ Klasifikasi berhasil disimpan
+          <div className="mb-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-sm text-green-300 animate-fade-in flex items-center gap-2">
+            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Klasifikasi berhasil disimpan</span>
           </div>
         )}
 
@@ -170,8 +173,11 @@ export function SettingsPage() {
                   </td>
                   <td className="px-3 py-2">
                     <button onClick={() => removeRange(i)} disabled={ranges.length <= 2}
+                      title="Hapus kategori"
                       className="text-red-400 hover:text-red-300 disabled:opacity-30 min-h-[44px] min-w-[44px] flex items-center justify-center">
-                      ✕
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
                     </button>
                   </td>
                 </tr>
@@ -181,7 +187,12 @@ export function SettingsPage() {
         </div>
 
         {!validation.valid && (
-          <p className="mt-3 text-sm text-amber-400">⚠ {validation.error}</p>
+          <p className="mt-3 text-sm text-amber-400 flex items-center gap-2">
+            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+            <span>{validation.error}</span>
+          </p>
         )}
 
         <div className="mt-6 flex justify-end">
@@ -203,7 +214,7 @@ export function SettingsPage() {
           <span className="px-3 py-1 rounded-full text-xs font-medium bg-orange-500/10 text-orange-400 border border-orange-500/20">Suhu (°C)</span>
         </div>
         <Button variant="secondary" onClick={seedSensorConfigs} loading={seeding}>
-          🌡️ Tambahkan 4 Sensor
+          Tambahkan 4 Sensor
         </Button>
       </div>
     </div>

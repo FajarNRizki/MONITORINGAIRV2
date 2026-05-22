@@ -54,7 +54,7 @@ export function AlertBanner({ reading, classification, sensorName }: AlertBanner
       </div>
       <div className="alert-banner__content">
         <p className="alert-banner__title">
-          {isDanger ? '⚠️ Peringatan Kritis' : '⚡ Perhatian'}
+          {isDanger ? 'Peringatan Kritis' : 'Perhatian'}
         </p>
         <p className="alert-banner__text">
           {sensorName} menunjukkan nilai <strong>{reading.value.toFixed(1)}</strong> — terklasifikasi sebagai <strong>{classification.label}</strong>

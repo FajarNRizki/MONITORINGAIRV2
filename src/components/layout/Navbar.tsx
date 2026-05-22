@@ -54,7 +54,7 @@ export function Navbar() {
                   ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                   : 'bg-surface-700 text-surface-400 border border-surface-600'
               }`}>
-                {isAdmin ? '⭐ Admin' : 'User'}
+                {isAdmin ? 'Admin' : 'User'}
               </span>
             )}
             <button

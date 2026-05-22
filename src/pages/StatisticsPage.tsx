@@ -67,10 +67,10 @@ export function StatisticsPage() {
         {data.length > 0 && (
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => exportToCsv(data, `ph_${range}`)}>
-              📥 Export CSV
+              Export CSV
             </Button>
             <Button variant="secondary" size="sm" onClick={() => window.print()}>
-              🖨️ Cetak / PDF
+              Cetak / PDF
             </Button>
           </div>
         )}
